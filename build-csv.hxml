@@ -1,0 +1,6 @@
+--js bin/csv/script.js
+--class-path src
+--main CSVViewer
+--macro tools.UpdatePHP.run()
+-D js-es=6
+--dce full

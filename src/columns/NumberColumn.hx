@@ -20,7 +20,7 @@ class NumberColumn<T:table.TableValue> extends Column<T> {
 		canSort = true;
 		canFilter = true;
 	}
-	override function compare(a:T, b:T) {
+	override function compare(a:T, b:T, asc) {
 		return getter(a) - getter(b);
 	}
 	override function buildValue(td:TableCellElement, q:T) {

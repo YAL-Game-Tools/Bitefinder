@@ -7,9 +7,9 @@ class LinkColumn<T:table.TableValue> extends LinkColumnBase<T> {
 		this.getter = getter;
 		canSort = true;
 	}
-	override function compare(a:T, b:T):Int {
-		var av = getter(a)?.name;
-		var bv = getter(b)?.name;
+	override function compare(a:T, b:T, asc):Int {
+		var av = getter(a)?.name ?? "";
+		var bv = getter(b)?.name ?? "";
 		return (av == bv) ? 0 : (av < bv ? -1 : 1);
 	}
 	override function ready(items:Array<T>) {

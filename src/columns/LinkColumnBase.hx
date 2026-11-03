@@ -14,6 +14,8 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	public var knownValues:Array<String> = [];
 	public var knownValuesMap:Map<String, WikiLink> = new Map();
 	//
+	public var synonyms:Map<String, String> = new Map();
+	//
 	public var complexValues:Map<String, LinkColumnComplexValue> = new Map();
 	public var hiddenValues:Map<String, Bool> = new Map();
 	public var prepareValueForComparison:String->String = null;
@@ -63,6 +65,7 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	function addKnownValue(link:WikiLink) {
 		if (link == null) return;
 		var name = link.name;
+		if (synonyms.exists(name)) name = synonyms[name];
 		var curr = knownValuesMap[name];
 		if (curr == null) {
 			knownValuesMap[name] = link;
@@ -167,6 +170,7 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 		var filterValues = [];
 		for (node in getValueNodes(ctr)) {
 			var value = node.dataset.value;
+			if (synonyms.exists(value)) value = synonyms[value];
 			var exValues = expandValues[value];
 			if (exValues != null) {
 				for (exValue in exValues) {

@@ -27,7 +27,7 @@ class Column<T:table.TableValue> extends TableFilter<T> {
 	public function buildValue(td:TableCellElement, q:T) {
 		//
 	}
-	public function compare(a:T, b:T) {
+	public function compare(a:T, b:T, asc:Bool) {
 		return 0;
 	}
 }

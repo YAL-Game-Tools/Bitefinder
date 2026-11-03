@@ -139,9 +139,9 @@ class Table<T:TableValue> {
 		//
 		var sorted = items.copy();
 		if (desc) {
-			sorted.sort((a, b) -> by.compare(a, b));
+			sorted.sort((a, b) -> by.compare(a, b, false));
 		} else {
-			sorted.sort((a, b) -> -by.compare(a, b));
+			sorted.sort((a, b) -> -by.compare(a, b, true));
 		}
 		for (item in sorted) {
 			header.after(item.row);

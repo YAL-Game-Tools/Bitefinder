@@ -1,8 +1,7 @@
 package weapons;
 
-import haxe.DynamicAccess;
-
 class Weapon extends table.TableValue {
+	public var name:String;
 	public var nameLQ:String;
 	public var category:WeaponCategory;
 	public var group:WeaponGroup;
