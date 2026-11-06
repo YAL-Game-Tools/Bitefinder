@@ -20,6 +20,7 @@
 | Uncommon | Catfolk | Claw | 1d6ʺS | Agile, Finesse | [Clawed @](https://2e.aonprd.com/Heritages.aspx?ID=313)ᴴ
 | Uncommon | Centaur | Hoof | 1d6ʺB | Finesse | [Ironhoof @](https://2e.aonprd.com/Heritages.aspx?ID=294)ᴴ
 | Uncommon | Centaur | Hoof | 1d8ʺB | Finesse | [Ironhoof @](https://2e.aonprd.com/Heritages.aspx?ID=294)ᴴ + [Steelhoof](https://2e.aonprd.com/Feats.aspx?ID=5326)¹
+| Uncommon | Faun | Horns | 1d8ʺP | | [Horned Faun](https://2e.aonprd.com/Heritages.aspx?ID=460)ᴴ
 | Uncommon | Kitsune | Claw | 1d4ʺS | Agile, Finesse | [Retractable Claws](https://2e.aonprd.com/Feats.aspx?ID=2620)¹
 | Uncommon | Kitsune | Jaws | 1d6ʺP | Finesse | [Earthly Wilds @](https://2e.aonprd.com/Heritages.aspx?ID=137)ᴴ
 | Uncommon | Kitsune | Foxfire | 1d4ʺFire / Electricity | Ranged 20ft, g:Sling, Magical | [Foxfire](https://2e.aonprd.com/Feats.aspx?ID=2617)¹
@@ -84,6 +85,7 @@
 | Rare | Dragonet | Claw | 1d6ʺS | Agile, Finesse, g:Knife, g:Crit⁵ | [My Claws are Daggers](https://2e.aonprd.com/Feats.aspx?ID=8050)¹
 | Rare | Goloma | Claw | 1d6ʺS | Agile, Finesse | [Vicious @](https://2e.aonprd.com/Heritages.aspx?ID=173)ᴴ
 | Rare | Goloma | Claw | 1d6ʺS | Agile, Finesse, Parry | [Vicious](https://2e.aonprd.com/Heritages.aspx?ID=173)ᴴ + [Protective](https://2e.aonprd.com/Feats.aspx?ID=2811)⁵
+| Rare | Gremlin | Claw | 1d4ʺS | Agile, Finesse | [Fuath @](https://2e.aonprd.com/Heritages.aspx?ID=463)ᴴ
 | Rare | Fleshwarp | Claw | 1d4ʺS | Agile, Finesse | [Living Weapon](https://2e.aonprd.com/Feats.aspx?ID=2518)¹
 | Rare | Fleshwarp | Claw | 1d6ʺS | Agile, Finesse, Reach, Activate | [LW=Living Weapon](https://2e.aonprd.com/Feats.aspx?ID=2518)¹ + [Mutate](https://2e.aonprd.com/Feats.aspx?ID=2522)⁵
 | Rare | Fleshwarp | Tail | 1d6ʺB | Backswing | [Living Weapon](https://2e.aonprd.com/Feats.aspx?ID=2518)¹
@@ -108,6 +110,7 @@
 | Rare | Sarangay | Horn | 1d6ʺP | Shove | -
 | Rare | Sarangay | Horn | 1d8ʺP | Shove, Concussive | [Crown of Bone](https://2e.aonprd.com/Feats.aspx?ID=6913)¹
 | Rare | Shisk | Quills | 1d6ʺP | Finesse, g:Knife | [Spine Stabber](https://2e.aonprd.com/Feats.aspx?ID=2834)¹
+| Rare | Sprite | Vine | 1d6ʺP | Finesse | [Veredram Sprite](https://2e.aonprd.com/Heritages.aspx?ID=483)ᴴ
 | Rare | Sprite | Spark | 1d4ʺSpriteSpark | Ranged 20ft, g:Sling, Magical | [Spark](https://2e.aonprd.com/Feats.aspx?ID=2635)¹
 | Rare | Sprite | Spark | 1d4ʺSpriteSpark / SpriteSpark2 | Ranged 30ft, g:Sling, Magical | [Spark](https://2e.aonprd.com/Feats.aspx?ID=2635)¹ + [Elemental](https://2e.aonprd.com/Feats.aspx?ID=6870)⁵
 | Rare | Strix | Talon | 1d4ʺS | Agile, Finesse | [Predator @](https://2e.aonprd.com/Heritages.aspx?ID=147)ᴴ

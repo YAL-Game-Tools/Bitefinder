@@ -18,6 +18,10 @@ class Weapon extends table.TableValue {
 	public var notes:String;
 	//
 	public var ancestries:Array<String>;
+	public function new(name) {
+		super();
+		this.name = name;
+	}
 	//
 	public function assignRaw(wep:Weapon) {
 		for (key in Reflect.fields(wep)) {

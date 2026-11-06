@@ -217,6 +217,12 @@ Duskwalker	Composite Longbow
 Duskwalker	Longbow
 Duskwalker	Scythe
 Duskwalker	Staff
+Fadrim	Longbow
+Fadrim	Composite Longbow
+Fadrim	Rapier
+Fadrim	Shortbow
+Fadrim	Composite Shortbow
+Fadrim	Shortsword
 Hungerseed	Khakkhara
 Hungerseed	Nodachi
 Hungerseed	Ogre Hook

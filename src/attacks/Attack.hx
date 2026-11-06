@@ -6,6 +6,7 @@ using StringTools;
 using tools.NativeString;
 
 class Attack extends table.TableValue {
+	public var name:String;
 	public var rarity:String;
 	public var ancestry:WikiLink;
 	public var ancestrySizes:Array<WikiLink> = [];
@@ -14,6 +15,10 @@ class Attack extends table.TableValue {
 	public var dieSize = 0;
 	public var damageTypes:Array<WikiLink> = [];
 	public var weaponGroup = "Brawling";
+	public function new(name) {
+		super();
+		this.name = name;
+	}
 	
 	public var traits:Array<WikiLink> = [];
 	public static var knownTraits:Array<String> = [];
