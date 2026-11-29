@@ -1,5 +1,6 @@
 package columns;
 
+import WikiLink.WikiLinkMulti;
 import haxe.DynamicAccess;
 import js.html.SelectElement;
 import js.html.TableCellElement;
@@ -64,7 +65,17 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	//
 	function addKnownValue(link:WikiLink) {
 		if (link == null) return;
+		if (link is WikiLinkMulti) {
+			var multi:WikiLinkMulti = cast link;
+			for (sub in multi.links) {
+				addKnownValue(sub);
+			}
+			return;
+		}
 		var name = link.name;
+		if (prepareValueForComparison != null) {
+			name = prepareValueForComparison(name);
+		}
 		if (synonyms.exists(name)) name = synonyms[name];
 		var curr = knownValuesMap[name];
 		if (curr == null) {

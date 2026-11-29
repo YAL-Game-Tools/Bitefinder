@@ -51,6 +51,8 @@
 | Uncommon | Ratfolk | Jaws | 1d4ʺP | Agile, Finesse | -
 | Uncommon | Ratfolk | Jaws | 1d6ʺP | Agile, Finesse, Backstabber | [Vicious Incissors](https://2e.aonprd.com/Feats.aspx?ID=5657)¹
 | Uncommon | Vanara | Jaws | 1d6ʺP | Finesse | [Lahkgyan @](https://2e.aonprd.com/Heritages.aspx?ID=222)ᴴ
+| Uncommon | Vanara | Tail | 1d4ʺB | [Trip*](Reduces the number of hands required to Trip) | [Climbing Tail](https://2e.aonprd.com/Feats.aspx?ID=4001)¹
+| Uncommon | Vanara | Tail | 1d4ʺB | [Disarm*](Disarm as a subordinate action instead of a trait) | [Tail Snatch](https://2e.aonprd.com/Feats.aspx?ID=4010)⁵
 | Rare | Anadi | Fangs | 1d6ʺP | Finesse | -
 | Rare | Anadi | Fangs | 1d6ʺP | Finesse, Grapple, Trip | [Snaring @](https://2e.aonprd.com/Heritages.aspx?ID=158)ᴴ
 | Rare | Automaton | Fist | 1d6ʺB | Agile, Finesse | [Warrior @](https://2e.aonprd.com/Heritages.aspx?ID=187)ᴴ
