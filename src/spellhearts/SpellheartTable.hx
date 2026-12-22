@@ -27,6 +27,9 @@ class SpellheartTable extends PersistentTable<Spellheart> {
 		//
 		var name = add(new LinkColumn("Name", ql(q -> q.name)));
 		//
+		var suffix = add(new LinkColumn("Suffix", ql(q -> q.suffix)));
+		suffix.show = false;
+		//
 		var level = add(new NumberColumn("Level", qv(q -> q.level)));
 		//
 		var price = add(new NumberColumn("Price", qv(q -> q.price)));
@@ -43,24 +46,34 @@ class SpellheartTable extends PersistentTable<Spellheart> {
 			return q -> getter(ct(q)).map(s -> (s:WikiLink));
 		}
 		var ctName = add(new LinkColumn("Cantrip", ql(q -> q.cantrip)));
+		//
 		var ctRange = add(new NumberColumn("R#", qv(q -> ct(q).range)));
 		ctRange.fullName = "Range";
 		ctRange.hideWhen = n -> n == 0;
+		//
 		var ctActions = add(new MultiLinkColumn("#", ctlx(ct -> ct.actions)));
 		ctActions.fullName = "Cantrip: Actions";
+		//
 		var ctAreaType = add(new MultiLinkColumn("A?", ctlx(ct -> ct.areaTypes)));
 		ctAreaType.fullName = "Cantrip: Area Type";
 		ctAreaType.addValueAbbr("Emanation", "Em");
+		//
 		var ctAreaSize = add(new MultiLinkColumn("A#", ctlx(ct -> ct.areaSizes)));
 		ctAreaSize.fullName = "Cantrip: Area Size";
+		//
 		var ctDamageType = add(new MultiLinkColumn("Damage", ctlx(ct -> ct.damageTypes)));
 		ctDamageType.fullName = "Cantrip: Damage Types";
 		ctDamageType.addValueAbbr("Bludgeoning", "B");
 		ctDamageType.addValueAbbr("Piercing", "P");
 		ctDamageType.addValueAbbr("Slashing", "S");
+		//
 		var ctSave = add(new MultiLinkColumn("Save", ctlx(ct -> ct.saves)));
 		ctSave.fullName = "Cantrip: Saving Throw";
 		ctSave.addValueAbbr("Fortitude", "Fort");
+		//
+		var ctTraditions = add(new MultiLinkColumn("Tr", ctlx(ct -> ct.traditions)));
+		ctTraditions.fullName = "Cantrip: Traditions";
+		ctTraditions.show = false;
 		//
 		var spells = add(new MultiLinkColumn("Spells", qlx(q -> q.spells)));
 		//

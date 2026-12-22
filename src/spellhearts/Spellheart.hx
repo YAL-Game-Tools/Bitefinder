@@ -10,6 +10,7 @@ class Spellheart extends table.TableValue {
 	public var spells:Array<String>;
 	public var weapon:String;
 	public var armor:String;
+	public var suffix:String;
 	public function new() {
 		super();
 	}

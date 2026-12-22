@@ -30,7 +30,7 @@ class Heartfinder {
 		WikiLinkImpl.checkCommon = true;
 		//
 		var hearts:Array<Spellheart> = (cast window).dataItems;
-		hearts = hearts.filter(h -> !h.name.contains("Wyrm Claw"));
+		hearts = hearts.filter(h -> !h.name.contains("Wyrm Claw")); // premaster!
 		//
 		cantrips = (cast window).dataCantrips;
 		for (ct in cantrips) {
@@ -45,7 +45,7 @@ class Heartfinder {
 		for (link in aonShArray) {
 			aonShMapLQ[link.name.toLowerCase()] = link.url;
 		}
-		var rxSubType = new RegExp("^(.+?)\\s+" + "\\(" + "(.+?)" + "\\)\\s*$");
+		var rxSuffix = new RegExp("^(.+?)\\s+" + "\\(" + "(.+?)" + "\\)\\s*$");
 		for (heart in hearts) {
 			if (WikiLinkImpl.commonLinks.exists(heart.name)) continue;
 			var nameLQ = heart.name.toLowerCase();
@@ -53,7 +53,7 @@ class Heartfinder {
 			if (url != null) {
 				WikiLinkImpl.commonLinks[heart.name] = url;
 			} else {
-				var mt = rxSubType.exec(nameLQ);
+				var mt = rxSuffix.exec(nameLQ);
 				if (mt != null) {
 					var otherName = mt[2] + " " + mt[1];
 					url = aonShMapLQ[otherName];
@@ -67,6 +67,8 @@ class Heartfinder {
 		hearts = hearts.map(raw -> {
 			var s = new Spellheart();
 			s.assignRaw(raw);
+			var mt = rxSuffix.exec(s.name);
+			s.suffix = mt != null ? mt[2] : "None";
 			return s;
 		});
 		hearts.sort((a, b) -> {

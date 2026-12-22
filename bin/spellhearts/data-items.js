@@ -163,7 +163,6 @@ window.dataItems =
 		"price": 65000,
 		"cantrip": "Divine Lance",
 		"spells": [
-			"Protection",
 			"Divine Decree",
 			"Incarnate Deific Herald"
 		],
@@ -455,7 +454,6 @@ window.dataItems =
 		"price": 1300,
 		"cantrip": "Tangle Vine",
 		"spells": [
-			"Speak with Plants",
 			"Soothing Blossoms",
 			"Petal Storm"
 		],
@@ -663,7 +661,6 @@ window.dataItems =
 		"price": 325,
 		"cantrip": "Forbidding Ward",
 		"spells": [
-			"Thicket of Knives",
 			"Blur"
 		],
 		"weapon": "After you cast an illusion spell by activating the mirror, illusory copies of the weapon swirl in the air around it. You're affected by the @UUID[Compendium.pf2e.spells-srd.Item.X56VdA98VedAfGTU]{Thicket of Knives} spell until the end of your next turn. The spell ends if you stop wielding the affixed weapon.",
@@ -680,7 +677,6 @@ window.dataItems =
 		"price": 450,
 		"cantrip": "Tangle Vine",
 		"spells": [
-			"Speak with Plants",
 			"Soothing Blossoms"
 		],
 		"weapon": "(disease) After you cast a plant spell by activating the posy, pollen coats your weapon. Your next Strike causes the target to be @UUID[Compendium.pf2e.conditionitems.Item.fesd1n5eVhpCSS18]{Sickened 1} on a hit (@UUID[Compendium.pf2e.conditionitems.Item.fesd1n5eVhpCSS18]{Sickened 2} on a critical hit). If the creature attempts to recover, it sneezes rather than retching (rolling against the spellheart's spell DC). If you don't make a Strike by the end of your next turn, the pollen becomes inert. Plant creatures are immune.",
@@ -1076,7 +1072,6 @@ window.dataItems =
 		"price": 36000,
 		"cantrip": "Tangle Vine",
 		"spells": [
-			"Speak with Plants",
 			"Petal Storm",
 			"Burning Blossoms"
 		],
@@ -1140,7 +1135,6 @@ window.dataItems =
 		"price": 2750,
 		"cantrip": "Forbidding Ward",
 		"spells": [
-			"Thicket of Knives",
 			"Mirror's Misfortune",
 			"Mirror Malefactors"
 		],
@@ -1712,7 +1706,6 @@ window.dataItems =
 		"price": 14000,
 		"cantrip": "Divine Lance",
 		"spells": [
-			"Protection",
 			"Divine Wrath",
 			"Divine Decree"
 		],
@@ -1729,7 +1722,6 @@ window.dataItems =
 		"price": 950,
 		"cantrip": "Forbidding Ward",
 		"spells": [
-			"Thicket of Knives",
 			"Mirror's Misfortune"
 		],
 		"weapon": "After you cast an illusion spell by activating the mirror, illusory copies of the weapon swirl in the air around it. You're affected by the @UUID[Compendium.pf2e.spells-srd.Item.X56VdA98VedAfGTU]{Thicket of Knives} spell until the end of your next turn. The spell ends if you stop wielding the affixed weapon.",
@@ -1871,7 +1863,6 @@ window.dataItems =
 		"price": 975,
 		"cantrip": "Divine Lance",
 		"spells": [
-			"Protection",
 			"Divine Wrath"
 		],
 		"weapon": "After you cast a spell by activating the thurible, the weapon gains a rune that lasts until the end of your next turn. It gains the @UUID[Compendium.pf2e.equipment-srd.Item.DH0kB9Wbr5pDeunX]{Holy} rune if your deity allows holy sanctification or the @UUID[Compendium.pf2e.equipment-srd.Item.gmMrJREf4JSHd2dZ]{Unholy} rune if your deity allows unholy sanctification. If your deity allows both, you can choose which rune the weapon gains. If your deity allows neither, your weapon doesn't gain a rune.",
