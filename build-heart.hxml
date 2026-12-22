@@ -1,0 +1,6 @@
+--js bin/spellhearts/script.js
+--class-path src
+--main Heartfinder
+--macro tools.UpdatePHP.run()
+-D js-es=6
+--dce full
