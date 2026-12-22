@@ -9,5 +9,6 @@ class TableValue {
 	}
 	public function init() {
 		row = js.Browser.document.createTableRowElement();
+		(cast row).tableValue = this;
 	}
 }

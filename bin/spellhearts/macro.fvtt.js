@@ -29,7 +29,7 @@ if (!items) {
   console.log("Done!", items);
   window.yalSpellheartItems = items;
 }
-const outItems = [];
+let outItems = [];
 //
 const coinTypes = "csgp".split("").map((prefix, index) => {
   return {
@@ -42,7 +42,7 @@ function mt1(str, rx) {
   let mt = rx.exec(str);
   return mt ? mt[1] : null;
 }
-function makeEffectRx(term) {
+function makeEffectRx(term, global) {
   return new RegExp(
     "<li>"
     + "(?:<p>)?"
@@ -51,10 +51,17 @@ function makeEffectRx(term) {
     + "(?:</strong>)?"
     + "\\s*(.+?)"
     + "</(?:li|p)>"
-  , "i");
+  , global ? "gi" : "i");
 }
 const rxWeapon = makeEffectRx("Weapon");
+const rxRangedWeapon = makeEffectRx("Ranged Weapon"); // for Beastmaster's Sigil specifically
 const rxArmor = makeEffectRx("Armor");
+const rxEffect = new RegExp(
+  "Effect"
+  + "(?:</strong>)?"
+  + "(.+?)"
+  + "</(?:li|p)>"
+, "gi");
 //
 console.log("Processing...");
 const {keys, values} = Object;
@@ -140,12 +147,14 @@ for (let item of items) {
   let desc = system.description.value;
   let cantrip = null;
   let spells = [];
-  for (let mt of desc.matchAll(/@UUID\[(.+?)\]/g)) {
-    let inf = await getSpell(mt[1]);
-    if (!inf) continue;
-    if (inf.isCantrip) {
-      cantrip = inf.name;
-    } else spells.push(inf.name);
+  for (let emt of desc.matchAll(rxEffect)) {
+    for (let mt of emt[1].matchAll(/@UUID\[(.+?)\]/g)) {
+      let inf = await getSpell(mt[1]);
+      if (!inf) continue;
+      if (inf.isCantrip) {
+        cantrip = inf.name;
+      } else spells.push(inf.name);
+    }
   }
   //
   outItems.push({
@@ -156,8 +165,9 @@ for (let item of items) {
     price,
     cantrip,
     spells,
-    weapon: mt1(desc, rxWeapon),
+    weapon: mt1(desc, rxWeapon) ?? mt1(desc, rxRangedWeapon),
     armor: mt1(desc, rxArmor),
+    publication: system.publication?.title,
   });
 }
 //

@@ -3,3 +3,4 @@
 /bin/*/index.php
 /bin/*/*.zip
 /bin/csv/adventures.csv
+/.vscode

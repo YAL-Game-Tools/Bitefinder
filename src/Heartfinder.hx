@@ -39,7 +39,7 @@ class Heartfinder {
 			}
 		}
 		//
-		var patches:DynamicAccess<Any> = (cast window).dataPatches;
+		var patches:DynamicAccess<{ weapon: SpellheartEffect, armor: SpellheartEffect }> = (cast window).dataPatch;
 		// case sensitivity my beloved
 		var aonShMapLQ = new Map();
 		for (link in aonShArray) {
@@ -67,15 +67,30 @@ class Heartfinder {
 		hearts = hearts.map(raw -> {
 			var s = new Spellheart();
 			s.assignRaw(raw);
+			//
+			for (i => spell in s.spells) {
+				if (spell == "Spiritual Weapon") s.spells[i] = "Spiritual Armament";
+			}
+			//
 			var mt = rxSuffix.exec(s.name);
 			s.suffix = mt != null ? mt[2] : "None";
+			var name = mt != null ? mt[1] : s.name;
+			//
+			var patch = patches[name];
+			if (patch != null) {
+				s.weaponEffect = patch.weapon;
+				s.armorEffect = patch.armor;
+			}
 			return s;
 		});
 		hearts.sort((a, b) -> {
 			var d = a.level - b.level;
 			if (d != 0) return d;
-			return a.price - b.price;
+			d = a.price - b.price;
+			if (d != 0) return d;
+			return a.name < b.name ? -1 : 1;
 		});
+		(cast window).yalSpellhearts = hearts;
 		//
 		var allSpells = new Set();
 		for (heart in hearts) {

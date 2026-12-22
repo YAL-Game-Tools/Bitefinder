@@ -1,5 +1,9 @@
 package spellhearts;
 
+import js.lib.RegExp;
+using tools.NativeString;
+using StringTools;
+
 class Spellheart extends table.TableValue {
 	public var name:String;
 	public var level:Int;
@@ -10,7 +14,13 @@ class Spellheart extends table.TableValue {
 	public var spells:Array<String>;
 	public var weapon:String;
 	public var armor:String;
+	public var publication:String;
+	//
+	public var weaponEffect:SpellheartEffect;
+	public var armorEffect:SpellheartEffect;
 	public var suffix:String;
+	public var publicationIsAP:Bool;
+	//
 	public function new() {
 		super();
 	}
@@ -19,5 +29,10 @@ class Spellheart extends table.TableValue {
 			var val = Reflect.field(raw, key);
 			Reflect.setField(this, key, val);
 		}
+		weapon = FoundryDetagger.run(weapon);
+		armor = FoundryDetagger.run(armor);
+		// pubs = new Set(); for (s of dataItems) pubs.add(s.publication); pubs;
+		static var rxAP = new RegExp("#\\d+");
+		publicationIsAP = publication.contains("Adventure Path") || rxAP.test(publication);
 	}
 }
