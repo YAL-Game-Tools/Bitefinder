@@ -93,25 +93,27 @@ class GMMartysSpellTierList {
 			cc.kind = CKInt;
 			cc.hideWhenValueIs = [0];
 		});
-		addColumn("Time", fs -> {
+		addColumn("Cast", fs -> {
 			var t = fs?.time;
 			if (t == null) return t;
 			if (t == "reaction") return "Reaction";
 			return t;
 		}, cc -> {
 			cc.short = "Cast";
+			var ag = ["action-glyph"];
 			cc.abbreviations = [
-				abbr("1 or 2", "1-2"),
-				abbr("2 or 3", "2-3"),
-				abbr("1 to 3", "1-3"),
-				abbr("2 to 2 rounds", "2-2r"),
-				abbr("Reaction", "↩"),
+				abbr("1 or 2", "1-2", ag),
+				abbr("2 or 3", "2-3", ag),
+				abbr("1 to 3", "1-3", ag),
+				abbr("2 to 2 rounds", "2+", ag),
+				abbr("Reaction", "r", ag),
 				abbr("1 minute", "1m"),
 				abbr("5 minutes", "5m"),
 				abbr("10 minutes", "10m"),
 				abbr("30 minutes", "30m"),
 				abbr("1 hour", "1h"),
 			];
+			for (i in 1 ... 4) cc.abbreviations.push(abbr('$i', '$i', ag));
 		});
 		addColumn("Area Type", fs -> fs?.area?.type ?? "", cc -> {
 			cc.short = "Area";
