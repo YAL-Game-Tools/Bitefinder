@@ -224,11 +224,11 @@ class GMMartysSpellTierList {
 			name: "Оценка",
 			short: "📝",
 			abbreviations: [
-				abbr("Норм/Ситуативно", "🟡"),
-				abbr("🖕", "🔴"),
-				abbr("👍", "🟢"),
-				abbr("ВАУ!", "⭐"),
-				abbr("Темная лошадка", "🐎"),
+				abbr("Норм/Ситуативно", "🟡", ["no-underline"]),
+				abbr("🖕", "🔴", ["no-underline"]),
+				abbr("👍", "🟢", ["no-underline"]),
+				abbr("ВАУ!", "⭐", ["no-underline"]),
+				abbr("Темная лошадка", "🐎", ["no-underline"]),
 			]
 		});
 		columnConfigs.push({
@@ -248,6 +248,7 @@ class GMMartysSpellTierList {
 			short: "CT",
 		});
 		var config:CSVConfig = {
+			storageKey: "gmmarty-spell-tierlist",
 			columns: columnConfigs,
 		};
 		//Console.log(raw, config);

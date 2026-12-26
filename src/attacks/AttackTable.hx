@@ -1,15 +1,18 @@
 package attacks;
-import tools.ShareButton;
-import js.html.URLSearchParams;
-import js.html.Console;
-import haxe.Json;
-import js.Browser;
-import js.Browser.window;
 import columns.*;
 import table.*;
 using tools.HtmlTools;
 
 class AttackTable extends PersistentTable<Attack> {
+	override function getShareURL(base:String, params:String):String {
+		var url = super.getShareURL(base, params);
+		if (Bitefinder.sf2e) {
+			if (Bitefinder.pf2e) {
+				url += '&both';
+			} else url += '&sf2e';
+		}
+		return url;
+	}
 	override function initColumns() {
 		storageKey = "yal.pf2e.bite.filters";
 		basePath = 'https://yal.cc/game-tools/pf2e/bite/';

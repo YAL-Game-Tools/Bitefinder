@@ -3,9 +3,14 @@ package csv;
 import columns.*;
 import table.*;
 
-class CSVTable extends Table<CSVRow> {
+class CSVTable extends PersistentTable<CSVRow> {
 	var config:CSVConfig;
+	override function getShareURL(base:String, params:String):String {
+		return '$base?m=${CSVViewer.mode}&$params';
+	}
 	override function initColumns() {
+		storageKey = config.storageKey ?? storageKey;
+		basePath = "https://yal.cc/game-tools/pf2e/csv/";
 		inline function rv<T>(getter:CSVRow->T) return getter;
 		function rl(getter:CSVRow->String) {
 			return function(row) {

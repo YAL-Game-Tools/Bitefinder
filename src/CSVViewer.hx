@@ -9,6 +9,8 @@ class CSVViewer {
 	static inline function get_status() return statusLabel.innerText;
 	static inline function set_status(s) return statusLabel.innerText = s;
 	//
+	public static var mode:String;
+	//
 	public static var table:CSVTable;
 	static function isUnique(values:Array<String>) {
 		for (i => value in values) {
@@ -68,7 +70,7 @@ class CSVViewer {
 	}
 	public static function main() {
 		var params = new URLSearchParams(document.location.search);
-		var mode = params.get("m");
+		mode = params.get("m");
 		switch (mode) {
 			case "marty-spells": GMMartysSpellTierList.init();
 			case "adventures": TestMode.init();

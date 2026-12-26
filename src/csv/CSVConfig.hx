@@ -4,6 +4,8 @@ import js.lib.Set;
 import haxe.DynamicAccess;
 
 typedef CSVConfig = {
+	?storageKey:String,
+	?basePath:String,
 	?startRow:Int,
 	?startCell:String,
 	?endRow:Int,

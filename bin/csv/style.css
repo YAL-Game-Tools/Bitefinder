@@ -2,4 +2,7 @@
 	td {
 		white-space: pre-wrap;
 	}
+	abbr.no-underline {
+		text-decoration: none;
+	}
 }

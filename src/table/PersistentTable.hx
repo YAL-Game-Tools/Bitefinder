@@ -10,6 +10,9 @@ class PersistentTable<T:TableValue> extends Table<T> {
 	public var storageKey = "yal.pf2e.what";
 	public var basePath = 'https://yal.cc/game-tools/pf2e/bite/';
 	
+	public function getShareURL(base:String, params:String) {
+		return base + "?" + params;
+	}
 	override function build() {
 		super.build();
 		var shareButton = tools.ShareButton.create(
@@ -19,13 +22,8 @@ class PersistentTable<T:TableValue> extends Table<T> {
 					? basePath
 					: Browser.location.origin + Browser.location.pathname
 				);
-				var url = '$base?filters-${type}=$text';
-				if (Bitefinder.sf2e) {
-					if (Bitefinder.pf2e) {
-						url += '&both';
-					} else url += '&sf2e';
-				}
-				return url;
+				var params = 'filters-${type}=$text';
+				return getShareURL(base, params);
 			}
 		);
 		rootFilterPicker.appendMixed(" ", shareButton);

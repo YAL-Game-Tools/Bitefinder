@@ -61,7 +61,7 @@ class ShareButton {
 		getText:(p:T)->String,
 		?button:InputElement
 	) {
-		var label = "share";
+		var label = "Share";
 		var labelCopied = "copied!";
 		if (button == null) {
 			button = Browser.document.createInputElement();
