@@ -19,55 +19,20 @@
 		Night Mode
 	</label>
 	· <a href="https://yal.cc/game-tools/pf2e/">More PF2e tools</a>
-	<!--<p>
-		Mode: <a href="?">Pathfinder 2e</a>
-		· <a href="?sf2e">Starfinder 2e</a> (WIP)
-		· <a href="?both">Both</a>
-	</p>--><p>
-		This is a filterable table with Pathfinder 2nd Edition's
-		various weapons that can be accessed through the ancestral weapon feats!
+	<p>
+		This is a multi-tool.
 	</p>
-	<details><summary>What's this for?</summary>
-		<ul><li>
-			<a href="https://2e.aonprd.com/Feats.aspx?ID=5979" target="_blank">Monastic Weaponry</a>
-			allows to use ancestral weapons for Monk features, so long as they are Agile or Finesse
-			(<a href="?filters-b=W3siJHR5cGUiOiJUcmFpdHMiLCIkZW5hYmxlIjp0cnVlLCJtb2RlIjoiYW55IiwidmFsdWVzIjpbIkFnaWxlIiwiRmluZXNzZSJdfV0.">filter</a>)
-		</li><li>
-			Some classes don't gain critical specialization,
-			whereas ancestral weapon feats usually offer it at level 5.
-		</li><li>
-			Some classes don't start with martial weapon training,
-			whereas ancestral weapon feats offer familiarity.
-		</li><li>
-			For classes that <i>do</i> start with martial weapon training,
-			you can get yourself an advanced weapon instead!
-			These typically punch slightly above their weight class
-			or have something interesting going on for them.
-		</li></ul>
-	</details>
-	<details><summary>Special cases</summary>
-		<ul><li>
-			<a href="https://2e.aonprd.com/Feats.aspx?ID=4480" target="_blank">Unconventional Weaponry</a>
-			(Human) allows to gain familiarity with weapons from other ancestries
-			or ones that are "common in another culture".
-		</li><li>
-			<a href="https://2e.aonprd.com/Feats.aspx?ID=6899" target="_blank">Samsaran Weapon Memory</a>
-			allows to pick two ancestry-traited weapons.
-		</li></ul>
-	</details>
 	<details><summary>Credits</summary>
 		<ul><li>
 			A tool by YellowAfterlife
 		</li><li>
-			With ancestry➜weapon data entry by Novakidflash
-		</li><li>
 			Written in <a href="https://haxe.org">Haxe</a>!
 		</li><li>
-			<a href="https://github.com/YAL-Game-Tools/Pikefinder">Open-source!</a>
+			<a href="https://github.com/YAL-Game-Tools/Bikefinder">Open-source!</a>
 		</li></ul>
 	</details>
 	<script>(function() {
-		var key = "yal.pf2e.pike.night";
+		var key = "yal.pf2e.csv.night";
 		var cb = document.getElementById("night");
 		var value = null;
 		try {
@@ -88,6 +53,9 @@
 		};
 		sync();
 	})()</script>
+	<div id="status">
+		<b>Status:</b> <span id="status-text">Loading the app...</span>
+	</div>
 	<fieldset id="filters"><legend>Filters</legend>
 		
 	</fieldset>

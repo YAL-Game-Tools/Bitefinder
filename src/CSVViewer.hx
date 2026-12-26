@@ -1,7 +1,14 @@
+import js.html.URLSearchParams;
 import csv.*;
+import csv.modes.*;
 import csv.CSVConfig;
 
 class CSVViewer {
+	public static var status(get, set):String;
+	static var statusLabel = document.getElementById("status-text");
+	static inline function get_status() return statusLabel.innerText;
+	static inline function set_status(s) return statusLabel.innerText = s;
+	//
 	public static var table:CSVTable;
 	static function isUnique(values:Array<String>) {
 		for (i => value in values) {
@@ -12,11 +19,10 @@ class CSVViewer {
 	static function getAutoType(name:String, rows:Array<CSVRow>):CSVConfigColumnKind {
 		var values = rows.map(row -> row.getString(name));
 		if (isUnique(values)) {
-			return Text;
-		} else return Auto;
+			return CKText;
+		} else return CKAuto;
 	}
-	static function parse(csvText:String, config:CSVConfig) {
-		var raw = CSVParser.parse(csvText, null);
+	public static function parseCSV(raw:Array<Array<String>>, config:CSVConfig) {
 		if (config.startCell != null) {
 			for (i => row in raw) {
 				if (row.contains(config.startCell)) {
@@ -54,23 +60,23 @@ class CSVViewer {
 			document.querySelectorAuto("#match-count"),
 			document.querySelectorAuto("#reset-order"),
 		);
+		return table;
 	}
-	static function ready(csvText:String) {
-		// https://docs.google.com/spreadsheets/d/1HeNvfR6OIzDswoThEsNHJhRso4kngc6PFR3PYymOHgU/edit?gid=0#gid=0
-		var config:CSVConfig = {
-			startCell: "Adventure (Links to Store)",
-			columns: [
-				{ name: "Adventure (Links to Store)", short: "Adventure" },
-				{ name: "Level Span", short: "Level", kind: Range },
-				{ name: "Foundry Support", short: "Fv" },
-				{ name: "Remaster Compatible", short: "Re" },
-			]
-		};
-		parse(csvText, config);
+	public static function parseText(csvText:String, config:CSVConfig) {
+		var raw = CSVParser.parse(csvText, null);
+		parseCSV(raw, config);
 	}
 	public static function main() {
-		window.fetch("adventures.csv").then((r) -> {
-			r.text().then(ready);
-		});
+		var params = new URLSearchParams(document.location.search);
+		var mode = params.get("m");
+		switch (mode) {
+			case "marty-spells": GMMartysSpellTierList.init();
+			case "adventures": TestMode.init();
+			default: {
+				if (mode != null) {
+					status = '"$mode" is not a recognized mode.';
+				} else status = 'No mode has been provided via ?m';
+			}
+		}
 	}
 }

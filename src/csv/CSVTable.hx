@@ -10,25 +10,54 @@ class CSVTable extends Table<CSVRow> {
 		function rl(getter:CSVRow->String) {
 			return function(row) {
 				var str = getter(row);
-				return new WikiLink(str);
+				return str != "" ? new WikiLink(str) : null;
 			}
 		}
 		//
 		for (cc in config.columns) {
+			if (cc.skip) continue;
 			var name = cc.name;
 			var short = cc.short ?? name;
+			var linkCol:LinkColumnBase<CSVRow> = null;
 			var col:Column<CSVRow>;
-			switch (cc.kind) {
-				case Range: {
-					col = new NumberRangeColumn(short, rv(row -> row.getRange(name)));
+			col = switch (cc.kind) {
+				case CKInt: {
+					var nc = new NumberColumn(short, rv(row -> row.getInt(name)));
+					if (cc.hideWhenValueIs != null) {
+						var set = new js.lib.Set(cc.hideWhenValueIs);
+						nc.hideWhen = i -> set.has(i);
+					}
+					nc;
 				};
-				case Text: {
-					col = new SimpleColumn(short, rv(row -> row.getString(name)));
-				}
+				//case CKFloat: new NumberColumn(short, rv(row -> row.getNumber(name)));
+				case CKRange: new NumberRangeColumn(short, rv(row -> row.getRange(name)));
+				case CKText: new SimpleColumn(short, rv(row -> row.getString(name)));
+				case CKFlags: {
+					var split = cc.split ?? ",";
+					linkCol = new MultiLinkColumn(short, rv((row) -> {
+						return row.getFlags(name, split).map(s -> (s:WikiLink));
+					}));
+					if (cc.sep != null) linkCol.valueMultiSep = cc.sep;
+					linkCol;
+				};
 				default: {
-					col = new LinkColumn(short, rl((row) -> row.getString(name)));
+					var urlCol = cc.urlColumn;
+					if (urlCol != null) {
+						linkCol = new LinkColumn(short, rv((row) -> {
+							new WikiLink(row.getString(name), row.getString(urlCol));
+						}));
+					} else linkCol = new LinkColumn(short, rl((row) -> row.getString(name)));
+				};
+			}
+			if (linkCol != null) {
+				if (cc.abbreviations != null) {
+					for (abbr in cc.abbreviations) {
+						linkCol.addValueAbbr(abbr.long, abbr.short, abbr.classNames, abbr.title);
+					}
 				}
 			}
+			if (cc.canFilter != null) col.canFilter = cc.canFilter;
+			if (cc.show != null) col.show = cc.show;
 			if (cc.short != null) col.fullName = cc.name;
 			columns.push(col);
 		}

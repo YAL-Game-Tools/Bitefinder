@@ -14,7 +14,7 @@ class SimpleColumn<T:table.TableValue> extends Column<T> {
 	}
 	override function compare(a:T, b:T, asc:Bool):Int {
 		var av = getter(a) ?? "";
-		var bv = getter(a) ?? "";
+		var bv = getter(b) ?? "";
 		return av == bv ? 0 : (av < bv ? -1 : 1);
 	}
 }

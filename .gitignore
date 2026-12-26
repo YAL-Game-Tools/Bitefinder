@@ -2,5 +2,6 @@
 /bin/*/script.js
 /bin/*/index.php
 /bin/*/*.zip
-/bin/csv/adventures.csv
+/bin/csv/*.csv
 /.vscode
+/dump/

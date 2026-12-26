@@ -104,8 +104,9 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 			//
 			var complex = complexValues[link.name];
 			if (complex != null) {
-				var abbr = document.createElement("abbr");
-				abbr.title = complex.title;
+				var hasTitle = complex.title != "";
+				var abbr = document.createElement(hasTitle ? "abbr" : "span");
+				if (hasTitle) abbr.title = complex.title;
 				abbr.append(complex.text);
 				for (className in complex.classNames) abbr.classList.add(className);
 				td.append(abbr);

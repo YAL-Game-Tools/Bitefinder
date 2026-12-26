@@ -1,5 +1,6 @@
 package csv;
 
+import js.lib.Set;
 import haxe.DynamicAccess;
 
 typedef CSVConfig = {
@@ -10,15 +11,30 @@ typedef CSVConfig = {
 };
 typedef CSVColumnConfig = {
 	name:String,
+	?skip:Bool,
+	?show:Bool,
+	?canFilter:Bool,
 	?short:String,
 	?kind:CSVConfigColumnKind,
-	?sep:String,
+	// LinkColumnBase
+	?abbreviations:Array<{ long:String, short:String, ?classNames:Array<String>, ?title:String }>,
 	// Set (LinkColumn)
 	?synonyms:DynamicAccess<String>,
+	?urlColumn:String,
+	// Flags (MultiLinkColumn)
+	?split:String,
+	?sep:String,
+	// Int
+	?hideWhenValueIs:Array<Any>,
+	//
+	?knownValues:Set<String>,
 }
 enum abstract CSVConfigColumnKind(String) to String {
-	var Auto = "auto";
-	var Text = "text";
-	var Range = "range";
-	var Set = "set";
+	var CKAuto = "auto";
+	var CKText = "text";
+	var CKRange = "range";
+	var CKInt = "int";
+	var CKFloat = "float";
+	var CKSet = "set";
+	var CKFlags = "flags";
 }

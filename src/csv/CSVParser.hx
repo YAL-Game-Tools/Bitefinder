@@ -4,7 +4,7 @@ import js.html.File;
 
 @:native("CSV")
 extern class CSVParser {
-	static function parse(snip:String, dialect:CSVDialect):Array<Array<String>>;
+	static function parse(snip:String, dialect:CSVDialect):CSVCells;
 }
 typedef CSVDialect = {
 	csvddfVersion:Float,
