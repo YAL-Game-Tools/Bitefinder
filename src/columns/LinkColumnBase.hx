@@ -1,5 +1,6 @@
 package columns;
 
+import js.html.InputElement;
 import WikiLink.WikiLinkMulti;
 import haxe.DynamicAccess;
 import js.html.SelectElement;
@@ -23,6 +24,7 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	public var expandValues:Map<String, Array<String>> = new Map();
 	//
 	public var valueMultiSep = ", ";
+	public var useCheckboxFlags = true;
 	//
 	public function addExpandValue(name:String, values:Array<String>) {
 		expandValues[name] = values;
@@ -130,36 +132,56 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 		modeSelect.addEventListener("change", (_) -> {
 			table.updateFilters();
 		});
-		//
-		var valueSelect = document.createSelectElement();
-		valueSelect.appendOption(emptyValue);
-		for (value in knownValues) valueSelect.appendOption(value);
-		valueSelect.addEventListener("change", (_) -> {
-			table.updateFilters();
-		});
-		//
-		var valueSelectButton = document.createInputElement();
-		valueSelectButton.type = "button";
-		valueSelectButton.value = "Add";
-		valueSelectButton.addEventListener("click", (e) -> {
-			var select = valueSelect.value;
-			addFilterValue(ctr, table, select);
-		});
-		//
-		controlsCtr.appendMixed(modeSelect, " ", valueSelect, " ", valueSelectButton, valueCtr);
+		if (useCheckboxFlags) {
+			for (value in knownValues) {
+				var label = document.createLabelElement();
+				var check = document.createInputElement();
+				check.type = "checkbox";
+				check.dataset.value = value;
+				check.addEventListener("change", _ -> {
+					table.updateFilters();
+				});
+				label.appendMixed(check, value);
+				valueCtr.append(label);
+			}
+			controlsCtr.appendMixed(modeSelect, valueCtr);
+		} else {
+			var valueSelect = document.createSelectElement();
+			valueSelect.appendOption(emptyValue);
+			for (value in knownValues) valueSelect.appendOption(value);
+			//
+			var valueSelectButton = document.createInputElement();
+			valueSelectButton.type = "button";
+			valueSelectButton.value = "Add";
+			valueSelectButton.addEventListener("click", (e) -> {
+				var select = valueSelect.value;
+				addFilterValue(ctr, table, select);
+			});
+			//
+			controlsCtr.appendMixed(modeSelect, " ", valueSelect, " ", valueSelectButton, valueCtr);
+		}
 		ctr.append(controlsCtr, valueCtr);
 	}
 	function addFilterValue(ctr:Element, table:Table<T>, name:String) {
-		var button = document.createInputElement();
-		button.type = "button";
-		button.classList.add("value");
-		button.value = name;
-		button.dataset.value = name;
-		button.addEventListener("click", (_) -> {
-			button.remove();
-			table.updateFilters();
-		});
-		getValueCtr(ctr).append(button);
+		if (useCheckboxFlags) {
+			for (check in getValueCtr(ctr).querySelectorAllAuto("input", InputElement)) {
+				if (check.dataset.value == name) {
+					check.checked = true;
+					break;
+				}
+			}
+		} else {
+			var button = document.createInputElement();
+			button.type = "button";
+			button.classList.add("value");
+			button.value = name + " ×";
+			button.dataset.value = name;
+			button.addEventListener("click", (_) -> {
+				button.remove();
+				table.updateFilters();
+			});
+			getValueCtr(ctr).append(button);
+		}
 		table.updateFilters();
 	}
 	static function setContains(itemValues:Array<String>, value:String) {
@@ -176,7 +198,10 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 		return ctr.querySelectorAuto("& > .values");
 	}
 	inline function getValueNodes(ctr:Element):ElementList {
-		return ctr.querySelectorEls("& > .values > .value");
+		return ctr.querySelectorEls(useCheckboxFlags
+			? "& > .values input:checked"
+			: "& > .values > .value"
+		);
 	}
 	override function matchesFilter(ctr:Element, table:Table<T>, item:T):Bool {
 		var filterValues = [];
@@ -244,7 +269,11 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	override function loadFilter(ctr:Element, table:Table<T>, q:DynamicAccess<Any>) {
 		super.loadFilter(ctr, table, q);
 		getModeSelect(ctr).value = q["mode"];
-		for (node in getValueNodes(ctr)) node.remove();
+		for (node in getValueNodes(ctr)) {
+			if (useCheckboxFlags) {
+				(cast node:InputElement).checked = false;
+			} else node.remove();
+		}
 		var names:Array<String> = q["values"];
 		for (name in names) {
 			addFilterValue(ctr, table, name);

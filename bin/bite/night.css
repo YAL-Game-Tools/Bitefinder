@@ -10,4 +10,17 @@ body.night {
 	fieldset, #table, #table > .header > th {
 		border-color: #1f2937;
 	}
+	input[type="button"], select, input[type="text"], input[type="number"] {
+		border-color: transparent;
+		color: white;
+	}
+	select, input[type="text"], input[type="number"] {
+		background: #34415c;
+	}
+	input[type="button"] {
+		background: #34415c;
+		&:hover {
+			outline: 1px solid #60a5fa;
+		}
+	}
 }
