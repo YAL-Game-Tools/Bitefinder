@@ -15,6 +15,7 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	//
 	public var knownValues:Array<String> = [];
 	public var knownValuesMap:Map<String, WikiLink> = new Map();
+	public var hasEmptyValues = false;
 	//
 	public var synonyms:Map<String, String> = new Map();
 	//
@@ -24,7 +25,7 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 	public var expandValues:Map<String, Array<String>> = new Map();
 	//
 	public var valueMultiSep = ", ";
-	public var useCheckboxFlags = true;
+	public var useCheckboxFlags = false;
 	//
 	public function addExpandValue(name:String, values:Array<String>) {
 		expandValues[name] = values;
@@ -132,8 +133,9 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 		modeSelect.addEventListener("change", (_) -> {
 			table.updateFilters();
 		});
+		useCheckboxFlags = knownValues.length < 8;
 		if (useCheckboxFlags) {
-			for (value in knownValues) {
+			function addCheckbox(value:String) {
 				var label = document.createLabelElement();
 				var check = document.createInputElement();
 				check.type = "checkbox";
@@ -144,10 +146,12 @@ class LinkColumnBase<T:table.TableValue> extends Column<T> {
 				label.appendMixed(check, value);
 				valueCtr.append(label);
 			}
+			if (hasEmptyValues) addCheckbox(emptyValue);
+			for (value in knownValues) addCheckbox(value);
 			controlsCtr.appendMixed(modeSelect, valueCtr);
 		} else {
 			var valueSelect = document.createSelectElement();
-			valueSelect.appendOption(emptyValue);
+			if (hasEmptyValues) valueSelect.appendOption(emptyValue);
 			for (value in knownValues) valueSelect.appendOption(value);
 			//
 			var valueSelectButton = document.createInputElement();

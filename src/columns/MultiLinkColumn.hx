@@ -23,7 +23,10 @@ class MultiLinkColumn<T:table.TableValue> extends LinkColumnBase<T> {
 	}
 	override function ready(items:Array<T>) {
 		for (item in items) {
-			for (link in getter(item)) {
+			var links = getter(item);
+			if (links.length == 0) {
+				hasEmptyValues = true;
+			} else for (link in links) {
 				addKnownValue(link);
 			}
 		}

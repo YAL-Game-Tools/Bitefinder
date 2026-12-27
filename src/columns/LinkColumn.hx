@@ -13,7 +13,12 @@ class LinkColumn<T:table.TableValue> extends LinkColumnBase<T> {
 		return (av == bv) ? 0 : (av < bv ? -1 : 1);
 	}
 	override function ready(items:Array<T>) {
-		for (item in items) addKnownValue(getter(item));
+		for (item in items) {
+			var link = getter(item);
+			if (link != null) {
+				addKnownValue(link);
+			} else hasEmptyValues = true;
+		}
 		super.ready(items);
 	}
 	override function getLinks(item:T):Array<WikiLink> {

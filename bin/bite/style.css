@@ -105,6 +105,24 @@ body > details, body > details details {
 	input[type="button"].value {
 		margin-right: 0.3em;
 	}
+	.filter-picker {
+		display: flex;
+		gap: 0.3em;
+		margin-top: 0.3em;
+	}
+	.controls, .values {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3em;
+	}
+	.values {
+		margin-top: 0.3em;
+		> label {
+			height: 1.5em;
+			display: flex;
+			align-items: center;
+		}
+	}
 }
 .order-control {
 	padding: 0 0.2em;
