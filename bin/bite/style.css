@@ -123,6 +123,9 @@ body > details, body > details details {
 			align-items: center;
 		}
 	}
+	input[type="number"] {
+		width: 5em; 
+	}
 }
 .order-control {
 	padding: 0 0.2em;

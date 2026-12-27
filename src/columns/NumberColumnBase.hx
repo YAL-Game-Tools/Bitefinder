@@ -33,15 +33,30 @@ class NumberColumnBase<T:table.TableValue, N> extends Column<T> {
 		if (hideWhen != null && hideWhen(value)) return;
 		td.append(prefix + value + suffix);
 	}
+	function syncSecondaryFieldVisibility(ctr:Element) {
+		var op = getOpSelectValue(ctr);
+		var wantAlt = op.isRange();
+		var f1 = getValueField(ctr);
+		f1.placeholder = wantAlt ? "min" : "0";
+		var f2 = getAltValueField(ctr);
+		f2.style.display = wantAlt ? "" : "none";
+		f2.placeholder = "max";
+	}
 	override function buildFilter(ctr:Element, table:Table<T>) {
+		var controls = document.createDivElement();
+		controls.classList.add("controls");
+		//
 		var opSelect = document.createSelectElement();
 		function addOp(label, op:NumberComparison) {
-			opSelect.appendOption("Is at least", op);
+			opSelect.appendOption(label, op);
 		}
+		addOp("Is in range", IN);
+		addOp("Is not in range", OUT);
 		addOp("Is at least", GE);
 		addOp("Is at most", LE);
 		addOp("Is exactly", EQ);
 		addOp("Is not", NE);
+		opSelect.selectedIndex = 0;
 		opSelect.classList.add("op");
 		table.updateFiltersOn(opSelect);
 		//
@@ -50,36 +65,76 @@ class NumberColumnBase<T:table.TableValue, N> extends Column<T> {
 		fdNumber.classList.add("value");
 		table.updateFiltersOn(fdNumber);
 		//
-		ctr.appendMixed(opSelect, " ", fdNumber);
+		var fdNumber2 = document.createInputElement();
+		fdNumber2.type = "number";
+		fdNumber2.classList.add("alt-value");
+		table.updateFiltersOn(fdNumber2);
+		//
+		opSelect.addEventListener("change", _ -> {
+			syncSecondaryFieldVisibility(ctr);
+		});
+		//
+		controls.appendMixed(opSelect, fdNumber, fdNumber2);
+		ctr.append(controls);
 	}
 	inline function getOpSelect(ctr:Element) {
-		return ctr.querySelectorAuto("& > select.op", SelectElement);
+		return ctr.querySelectorAuto("& > .controls > select.op", SelectElement);
+	}
+	inline function getOpSelectValue(ctr:Element):NumberComparison {
+		return cast getOpSelect(ctr).value;
 	}
 	inline function getValueField(ctr:Element) {
-		return ctr.querySelectorAuto("& > input.value", InputElement);
+		return ctr.querySelectorAuto("& > .controls > input.value", InputElement);
+	}
+	inline function getAltValueField(ctr:Element) {
+		return ctr.querySelectorAuto("& > .controls > input.alt-value", InputElement);
 	}
 	override function matchesFilter(ctr:Element, table:Table<T>, item:T):Bool {
 		var op:NumberComparison = cast getOpSelect(ctr).value;
-		var filterValue = getValueField(ctr).valueAsNumber;
+		var useRange = op.isRange();
+		var v1 = getValueField(ctr).valueAsNumber;
+		var v2 = useRange ? getAltValueField(ctr).valueAsNumber : 0;
 		var itemValue = getter(item);
-		if (!Math.isFinite(filterValue)) return true;
-		return compareValue(itemValue, op, filterValue);
+		if (useRange) {
+			var not = op == OUT;
+			if (Math.isFinite(v1)) {
+				if (compareValue(itemValue, GE, v1) == not) return false;
+			}
+			if (Math.isFinite(v2)) {
+				if (compareValue(itemValue, LE, v2) == not) return false;
+			}
+			return true;
+		} else {
+			if (!Math.isFinite(v1)) return true;
+			return compareValue(itemValue, op, v1);
+		}
 	}
 	override function saveFilter(ctr:Element, table:Table<T>):DynamicAccess<Any> {
 		var q = createFilterObject(ctr);
-		q["op"] = getOpSelect(ctr).value;
+		var op = getOpSelectValue(ctr);
+		q["op"] = op;
 		q["value"] = getValueField(ctr).value;
+		if (op.isRange()) q["alt"] = getAltValueField(ctr).value;
 		return q;
 	}
 	override function loadFilter(ctr:Element, table:Table<T>, q:DynamicAccess<Any>) {
 		super.loadFilter(ctr, table, q);
 		getOpSelect(ctr).value = q["op"];
 		getValueField(ctr).value = q["value"];
+		if (q.exists("alt")) {
+			getAltValueField(ctr).value = q["alt"];
+		}
+		syncSecondaryFieldVisibility(ctr);
 	}
 }
 enum abstract NumberComparison(String) to String {
+	var IN;
+	var OUT;
 	var EQ;
 	var NE;
 	var GE;
 	var LE;
+	public inline function isRange() {
+		return this == IN || this == OUT;
+	}
 }
