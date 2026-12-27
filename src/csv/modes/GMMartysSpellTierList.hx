@@ -10,8 +10,10 @@ class GMMartysSpellTierList {
 	static inline var yeah = "✔";
 	static function ready(csvText:String, foundryArray:Array<FoundrySpellInfo>) {
 		var foundryMap = new Map();
-		for (spell in foundryArray) foundryMap[spell.name] = spell;
+		for (spell in foundryArray) foundryMap[spell.name.toLowerCase()] = spell;
 		
+		var nameEn = "Название (en)";
+		var nameRu = "Название (ru)";
 		var aonColumn = "Ссылка на описание";
 		var ytColumn = "Ссылка с таймкодом";
 		
@@ -21,9 +23,15 @@ class GMMartysSpellTierList {
 		for (step in 0 ... 3) raw.removeColumn("");
 		
 		// store names for the Foundry macro:
-		var names = [for (row in 1 ... raw.length) raw[row][0]];
+		var names = [];
+		raw.modEach(nameEn, (name) -> {
+			name = name.trim();
+			name = name.replaceAll("’", "'"); // >:c
+			names.push(name);
+			return name;
+		});
 		(cast window).spellsForFoundry = names;
-		Console.log(names);
+		//Console.log(names);
 		
 		// tradition columns:
 		for (tradition in ["Arcane", "Divine", "Occult", "Primal"]) raw.removeColumn(tradition);

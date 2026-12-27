@@ -24,11 +24,12 @@ if (spells == null) {
   }
   window.martySpellsCached = spells;
 }
-let want = new Set(window.martySpells);
+let want = new Set(window.martySpells.map(s => s.toLowerCase()));
 let out = [];
 for (let spell of spells) {
   let { name, rarity, system } = spell;
-  if (!want.has(name)) continue;
+  name = name.replace("’", "'"); // >:c
+  if (!want.has(name.toLowerCase())) continue;
   out.push({
     name,
     rarity,
@@ -40,4 +41,5 @@ for (let spell of spells) {
     range: system.range?.value,
   });
 }
-console.log(out);
+out.sort((a, b) => a.name < b.name ? -1 : 1);
+console.log(window.martySpellsOut = out);
