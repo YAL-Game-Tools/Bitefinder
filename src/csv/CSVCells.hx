@@ -31,6 +31,13 @@ abstract CSVCells(CSVCellsRaw) from CSVCellsRaw to CSVCellsRaw {
 			}
 		}
 	}
+	public function renameColumn(name:String, newName:String):Bool {
+		var x = getColumnIndex(name);
+		if (x >= 0) {
+			this[0][x] = newName;
+			return true;
+		} else return false;
+	}
 	public function removeColumn(name:String):Bool {
 		var x = getColumnIndex(name);
 		if (x < 0) return false;

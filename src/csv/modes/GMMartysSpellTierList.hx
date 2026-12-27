@@ -6,25 +6,37 @@ import csv.CSVConfig;
 using StringTools;
 
 class GMMartysSpellTierList {
+	static var ru = true;
+	//
 	static inline var dir = "mode/marty-spells";
 	static inline var yeah = "✔";
 	static function ready(csvText:String, foundryArray:Array<FoundrySpellInfo>) {
 		var foundryMap = new Map();
 		for (spell in foundryArray) foundryMap[spell.name.toLowerCase()] = spell;
 		
-		var nameEn = "Название (en)";
-		var nameRu = "Название (ru)";
-		var aonColumn = "Ссылка на описание";
-		var ytColumn = "Ссылка с таймкодом";
-		
 		// parse and clean up the extra columns:
 		var raw = CSVParser.parse(csvText, null);
 		raw.trimRight();
 		for (step in 0 ... 3) raw.removeColumn("");
 		
+		// localize...
+		function csvColumn(ruName:String, enName:String) {
+			if (!ru) {
+				raw.renameColumn(ruName, enName);
+				return enName;
+			} else return ruName;
+		}
+		var coName = "Название (en)";
+		var coNameRu = "Название (ru)";
+		var aonColumn = "Ссылка на описание";
+		var tcColumn = "Ссылка с таймкодом";
+		var coRank = csvColumn("Ранг", "Rank");
+		var coTraditions = csvColumn("Традиции", "Traditions");
+		var coSilverBullet = csvColumn("Серебряная пуля?", "Silver Bullet?");
+		
 		// store names for the Foundry macro:
 		var names = [];
-		raw.modEach(nameEn, (name) -> {
+		raw.modEach(coName, (name) -> {
 			name = name.trim();
 			name = name.replaceAll("’", "'"); // >:c
 			names.push(name);
@@ -37,19 +49,18 @@ class GMMartysSpellTierList {
 		for (tradition in ["Arcane", "Divine", "Occult", "Primal"]) raw.removeColumn(tradition);
 		
 		// combine cantrips into Rank:
-		raw.modEachWith("Ранг", "Cantrip", (rank, ct) -> {
+		raw.modEachWith(coRank, "Cantrip", (rank, ct) -> {
 			return ct == "TRUE" ? "0" : rank;
 		});
-		//raw.modEach("Cantrip", (val, _) -> val == "TRUE" ? yeah : "");
-		raw.removeColumn("Cantrip");
+		raw.modEach("Cantrip", (val, _) -> val == "TRUE" ? yeah : "");
 		
 		// cleanup:
-		var ruAt = raw.getColumnIndex(nameRu);
-		raw.modEach(nameRu, (val, row) -> {
+		var ruAt = raw.getColumnIndex(coNameRu);
+		raw.modEach(coNameRu, (val, row) -> {
 			if (val == "") val = raw[row][ruAt - 1];
 			return val;
 		});
-		raw.modEach("Серебряная пуля?", (val, _) -> val == "TRUE" ? yeah : "");
+		raw.modEach(coSilverBullet, (val, _) -> val == "TRUE" ? yeah : "");
 		
 		var columnConfigs = [];
 		// add Foundry data:
@@ -57,7 +68,7 @@ class GMMartysSpellTierList {
 			getter:FoundrySpellInfo->String,
 			?cfg:CSVColumnConfig->Void, gatherKnownValues = false
 		) {
-			var nameCol = raw.getColumnIndex(nameEn);
+			var nameCol = raw.getColumnIndex(coName);
 			var knownValues = gatherKnownValues ? new Set() : null;
 			raw.insertColumn(at, name, row -> {
 				var name = raw[row][nameCol];
@@ -79,22 +90,22 @@ class GMMartysSpellTierList {
 		inline function abbr(long:String, short:String, ?classNames:Array<String>, ?title:String) {
 			return osh(long, short, classNames, title);
 		}
-		insertColumn(0, "Rarity", fs -> {
+		insertColumn(0, ru ? "Редкость" : "Rarity", fs -> {
 			return (fs?.rarity ?? "").capitalize();
 		}, cc -> {
-			cc.short = "R";
+			cc.short = ru ? "Р" : "R";
 			cc.abbreviations = [
 				abbr("Common", "C", ["rarity", "common"]),
 				abbr("Uncommon", "U", ["rarity", "uncommon"]),
 				abbr("Rare", "R", ["rarity", "rare"]),
-				abbr("Unique", "R", ["rarity", "unique"]),
+				abbr("Unique", "U", ["rarity", "unique"]),
 			];
 		});
-		addColumn("Traits", fs -> (fs?.traits ?? []).join(","), cc -> {
+		addColumn(ru ? "Признаки" : "Traits", fs -> (fs?.traits ?? []).join(","), cc -> {
 			cc.kind = CKFlags;
 			cc.show = false;
 		});
-		addColumn("Range (ft)", fs -> {
+		addColumn(ru ? "Дальность (фт)" : "Range (ft)", fs -> {
 			var r = fs?.range;
 			if (r == null || r == "") return "";
 			static var rxExtras = new RegExp("[;(].+", "g");
@@ -108,13 +119,12 @@ class GMMartysSpellTierList {
 			cc.kind = CKInt;
 			cc.hideWhenValueIs = [0];
 		});
-		addColumn("Cast", fs -> {
+		addColumn(ru ? "Сотв." : "Cast", fs -> {
 			var t = fs?.time;
 			if (t == null) return t;
 			if (t == "reaction") return "Reaction";
 			return t;
 		}, cc -> {
-			cc.short = "Cast";
 			var ag = ["action-glyph"];
 			cc.abbreviations = [
 				abbr("1 or 2", "1-2", ag),
@@ -130,26 +140,28 @@ class GMMartysSpellTierList {
 			];
 			for (i in 1 ... 4) cc.abbreviations.push(abbr('$i', '$i', ag));
 		});
-		addColumn("Area Type", fs -> fs?.area?.type ?? "", cc -> {
-			cc.short = "Area";
+		//
+		addColumn(ru ? "Тип Области" : "Area Type", fs -> fs?.area?.type ?? "", cc -> {
+			cc.short = ru ? "Обл." : "Area";
 			cc.abbreviations = [
 				{ long: "emanation", short: "em" },
 			];
 		});
-		addColumn("Area Size", fs -> {
+		addColumn(ru ? "Размер Области" : "Area Size", fs -> {
 			var val = fs?.area?.value;
 			return val != null && val != 0 ? "" + val : "";
 		}, cc -> {
-			cc.short = "Size";
+			cc.short = ru ? "Разм." : "Size";
 			cc.kind = CKInt;
 			cc.hideWhenValueIs = [0];
 		});
-		raw.modEach("Традиции", (snip) -> {
+		//
+		raw.modEach(coTraditions, (snip) -> {
 			var arr = snip.split(",").map(s -> s.trim().capitalize());
 			arr.sort((a, b) -> (a < b ? -1 : 1));
 			return arr.join(",");
 		});
-		addColumn("Duration", fs -> {
+		addColumn(ru ? "Длительность" : "Duration", fs -> {
 			if (fs == null) return "";
 			var d = fs.duration;
 			if (fs.sustained) {
@@ -169,7 +181,7 @@ class GMMartysSpellTierList {
 				default: d;
 			};
 		}, cc -> {
-			cc.short = "Duration";
+			if (ru) cc.short = "Длит.";
 			var till = "…";
 			var sustained = "S";
 			cc.abbreviations = [
@@ -215,7 +227,8 @@ class GMMartysSpellTierList {
 			#end
 		}, true);
 		//
-		var tc = raw[0].indexOf(ytColumn);
+		#if 0 // unnecessary?
+		var tc = raw[0].indexOf(tcColumn);
 		raw.addColumn("Есть в видео", row -> {
 			return raw[row][tc] != "" ? yeah : "";
 		});
@@ -223,15 +236,20 @@ class GMMartysSpellTierList {
 			name: "Есть в видео",
 			show: false,
 		});
+		#end
 		//
 		columnConfigs.push({
-			name: "Ранг",
-			short: "Rank",
+			name: coRank,
 			kind: CKInt,
+			hideWhenValueIs: [0],
 		});
 		columnConfigs.push({
-			name: "Традиции",
-			short: "Traditions",
+			name: "Cantrip",
+			short: "CT",
+			show: false,
+		});
+		columnConfigs.push({
+			name: coTraditions,
 			kind: CKFlags,
 			abbreviations: [
 				abbr("Arcane", "A", ["tradition", "arcane"]),
@@ -242,9 +260,10 @@ class GMMartysSpellTierList {
 			sep: "",
 		});
 		columnConfigs.push({
-			name: "Серебряная пуля?",
+			name: coSilverBullet,
 			short: "🌠"
 		});
+		//
 		columnConfigs.push({
 			name: "Оценка",
 			short: "📝",
@@ -256,22 +275,19 @@ class GMMartysSpellTierList {
 				abbr("Темная лошадка", "🐎", ["no-underline"]),
 			]
 		});
+		//
 		columnConfigs.push({
-			name: nameEn,
+			name: coName,
 			short: "Name/Nethys",
 			urlColumn: aonColumn,
 		});
 		columnConfigs.push({
-			name: nameRu,
+			name: coNameRu,
 			short: "Название/Timestamp",
-			urlColumn: ytColumn
+			urlColumn: tcColumn
 		});
 		columnConfigs.push({ name: aonColumn, skip: true });
-		columnConfigs.push({ name: ytColumn, skip: true });
-		columnConfigs.push({
-			name: "Cantrip",
-			short: "CT",
-		});
+		columnConfigs.push({ name: tcColumn, skip: true });
 		var config:CSVConfig = {
 			storageKey: "gmmarty-spell-tierlist-" + (ru ? "ru" : "en"),
 			defaultFilters: [
