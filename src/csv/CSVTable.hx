@@ -1,5 +1,6 @@
 package csv;
 
+import haxe.DynamicAccess;
 import columns.*;
 import table.*;
 
@@ -7,6 +8,9 @@ class CSVTable extends PersistentTable<CSVRow> {
 	var config:CSVConfig;
 	override function getShareURL(base:String, params:String):String {
 		return '$base?m=${CSVViewer.mode}&$params';
+	}
+	override function getDefaultFilters():Array<DynamicAccess<Any>> {
+		return config.defaultFilters ?? [];
 	}
 	override function initColumns() {
 		storageKey = config.storageKey ?? storageKey;
@@ -49,7 +53,8 @@ class CSVTable extends PersistentTable<CSVRow> {
 					var urlCol = cc.urlColumn;
 					if (urlCol != null) {
 						linkCol = new LinkColumn(short, rv((row) -> {
-							new WikiLink(row.getString(name), row.getString(urlCol));
+							var url = row.getString(urlCol);
+							new WikiLink(row.getString(name), url != "" ? url : null);
 						}));
 					} else linkCol = new LinkColumn(short, rl((row) -> row.getString(name)));
 				};

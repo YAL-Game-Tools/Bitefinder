@@ -273,7 +273,28 @@ class GMMartysSpellTierList {
 			short: "CT",
 		});
 		var config:CSVConfig = {
-			storageKey: "gmmarty-spell-tierlist",
+			storageKey: "gmmarty-spell-tierlist-" + (ru ? "ru" : "en"),
+			defaultFilters: [
+				{
+					"$type": ru ? "Ранг" : "Rank",
+					"$enable": true,
+					"op": "IN",
+					"value": "",
+					"alt": ""
+				},
+				{
+					"$type": ru ? "Традиции" : "Traditions",
+					"$enable": true,
+					"mode": "any",
+					"values": []
+				},
+				{
+					"$type": "📝",
+					"$enable": true,
+					"mode": "any",
+					"values": []
+				}
+			],
 			columns: columnConfigs,
 		};
 		//Console.log(raw, config);

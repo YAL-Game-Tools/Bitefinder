@@ -1,5 +1,6 @@
 package table;
 
+import haxe.DynamicAccess;
 import haxe.Json;
 import js.Browser;
 import js.html.URLSearchParams;
@@ -48,6 +49,9 @@ class PersistentTable<T:TableValue> extends Table<T> {
 			if (text != null && text != "") {
 				var array = Json.parse(text);
 				loadFilters(array);
+			} else {
+				var defaultFilters = getDefaultFilters();
+				if (defaultFilters != null) loadFilters(defaultFilters);
 			}
 		} catch (e:Dynamic) {
 			Console.error("Load error:", e);
@@ -83,5 +87,8 @@ class PersistentTable<T:TableValue> extends Table<T> {
 				autoSaveTimeout = window.setTimeout(autoSave, saveInterval);
 			}
 		}
+	}
+	public function getDefaultFilters():Array<DynamicAccess<Any>> {
+		return [];
 	}
 }
