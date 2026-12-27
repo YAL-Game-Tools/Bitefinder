@@ -33,29 +33,35 @@ class GMMartysSpellTierList {
 		(cast window).spellsForFoundry = names;
 		//Console.log(names);
 		
-		// tradition columns:
+		// strip tradition columns (we have flags):
 		for (tradition in ["Arcane", "Divine", "Occult", "Primal"]) raw.removeColumn(tradition);
 		
+		// combine cantrips into Rank:
+		raw.modEachWith("Ранг", "Cantrip", (rank, ct) -> {
+			return ct == "TRUE" ? "0" : rank;
+		});
+		//raw.modEach("Cantrip", (val, _) -> val == "TRUE" ? yeah : "");
+		raw.removeColumn("Cantrip");
+		
 		// cleanup:
-		var ruAt = raw[0].indexOf("Название (ru)");
-		raw.map("Название (ru)", (row, val) -> {
+		var ruAt = raw.getColumnIndex(nameRu);
+		raw.modEach(nameRu, (val, row) -> {
 			if (val == "") val = raw[row][ruAt - 1];
 			return val;
 		});
-		raw.map("Cantrip", (_, val) -> val == "TRUE" ? yeah : "");
-		raw.map("Серебряная пуля?", (_, val) -> val == "TRUE" ? yeah : "");
+		raw.modEach("Серебряная пуля?", (val, _) -> val == "TRUE" ? yeah : "");
 		
-		// add Foundry data:
 		var columnConfigs = [];
+		// add Foundry data:
 		function insertColumn(at:Int, name:String,
 			getter:FoundrySpellInfo->String,
 			?cfg:CSVColumnConfig->Void, gatherKnownValues = false
 		) {
-			var nameCol = raw[0].indexOf("Название (en)");
+			var nameCol = raw.getColumnIndex(nameEn);
 			var knownValues = gatherKnownValues ? new Set() : null;
 			raw.insertColumn(at, name, row -> {
 				var name = raw[row][nameCol];
-				var fs = foundryMap[name];
+				var fs = foundryMap[name.toLowerCase()];
 				var val = getter(fs);
 				if (gatherKnownValues) knownValues.add(val);
 				return val;
@@ -86,8 +92,9 @@ class GMMartysSpellTierList {
 		});
 		addColumn("Traits", fs -> (fs?.traits ?? []).join(","), cc -> {
 			cc.kind = CKFlags;
+			cc.show = false;
 		});
-		addColumn("Range", fs -> {
+		addColumn("Range (ft)", fs -> {
 			var r = fs?.range;
 			if (r == null || r == "") return "";
 			static var rxExtras = new RegExp("[;(].+", "g");
@@ -97,7 +104,7 @@ class GMMartysSpellTierList {
 			if (r == "touch" || r == "Touch") return "1";
 			return r;
 		}, cc -> {
-			cc.short = "SR";
+			cc.short = "🏹";
 			cc.kind = CKInt;
 			cc.hideWhenValueIs = [0];
 		});
@@ -129,22 +136,29 @@ class GMMartysSpellTierList {
 				{ long: "emanation", short: "em" },
 			];
 		});
-		addColumn("Area", fs -> {
+		addColumn("Area Size", fs -> {
 			var val = fs?.area?.value;
 			return val != null && val != 0 ? "" + val : "";
 		}, cc -> {
-			cc.short = "A#";
+			cc.short = "Size";
 			cc.kind = CKInt;
 			cc.hideWhenValueIs = [0];
 		});
-		raw.map("Традиции", (_, snip) -> {
+		raw.modEach("Традиции", (snip) -> {
 			var arr = snip.split(",").map(s -> s.trim().capitalize());
 			arr.sort((a, b) -> (a < b ? -1 : 1));
 			return arr.join(",");
 		});
 		addColumn("Duration", fs -> {
-			var d = fs?.duration;
-			d = (d ?? "").capitalize();
+			if (fs == null) return "";
+			var d = fs.duration;
+			if (fs.sustained) {
+				if (d != null && d != "") {
+					if (!jr(~/sustained/i).test(d)) {
+						d = "Sustained up to " + d;
+					}
+				} else d = "Sustained";
+			} else d = (d ?? "").capitalize();
 			return switch (d) {
 				case "1 minute or until used (see text)": "1 minute or until expended";
 				case "10 Minutes": "10 minutes";
@@ -155,17 +169,20 @@ class GMMartysSpellTierList {
 				default: d;
 			};
 		}, cc -> {
-			cc.short = "Dur";
+			cc.short = "Duration";
+			var till = "…";
+			var sustained = "S";
 			cc.abbreviations = [
-				abbr("Until your next daily preparations", "›day"),
-				abbr("Until the target's next daily preparations", "›tDay"),
 				abbr("Varies", "~"),
 				abbr("Unlimited", "∞"),
-				abbr("Until full tribute is paid", "›tribute"),
-				abbr("Until the end of your turn", "›et"),
-				abbr("Until the end of your next turn", "›ent"),
-				abbr("Until the start of your next turn", "›snt"),
-				abbr("Until the end of the target's next turn", "›tent"),
+				abbr("Sustained", sustained),
+				abbr("Until your next daily preparations", till + "day"),
+				abbr("Until the target's next daily preparations", till + "tDay"),
+				abbr("Until full tribute is paid", till + "tribute"),
+				abbr("Until the end of your turn", till + "et"),
+				abbr("Until the end of your next turn", till + "ent"),
+				abbr("Until the start of your next turn", till + "snt"),
+				abbr("Until the end of the target's next turn", till + "tent"),
 			];
 			var knownValues = cc.knownValues;
 			for (long in knownValues) {
@@ -175,7 +192,7 @@ class GMMartysSpellTierList {
 				s = s.replaceAll(" (see text)", "*");
 				s = s.replaceAll(" (see below)", "*");
 				s = s.replaceAll("or until expended", "/e");
-				s = s.replaceAll(jr(~/sustained up to /gi), "s≤");
+				s = s.replaceAll(jr(~/sustained up to /gi), sustained + "≤");
 				//
 				s = s.replaceAll(jr(~/([\d+]+)\s+rounds?/g), (_, d) -> d + "r");
 				s = s.replaceAll(jr(~/(\d+)\s+minutes?/g), (_, d) -> d + "m");
@@ -197,9 +214,6 @@ class GMMartysSpellTierList {
 			Console.log(cc.abbreviations);
 			#end
 		}, true);
-		addColumn("Sustained", fs -> fs?.sustained ? yeah : "", cc -> {
-			cc.short = "Sus";
-		});
 		//
 		var tc = raw[0].indexOf(ytColumn);
 		raw.addColumn("Есть в видео", row -> {
@@ -212,11 +226,12 @@ class GMMartysSpellTierList {
 		//
 		columnConfigs.push({
 			name: "Ранг",
-			short: "r#",
+			short: "Rank",
 			kind: CKInt,
 		});
 		columnConfigs.push({
 			name: "Традиции",
+			short: "Traditions",
 			kind: CKFlags,
 			abbreviations: [
 				abbr("Arcane", "A", ["tradition", "arcane"]),
@@ -242,13 +257,13 @@ class GMMartysSpellTierList {
 			]
 		});
 		columnConfigs.push({
-			name: "Название (en)",
-			short: "Name/AoN",
+			name: nameEn,
+			short: "Name/Nethys",
 			urlColumn: aonColumn,
 		});
 		columnConfigs.push({
-			name: "Название (ru)",
-			short: "Название/YT",
+			name: nameRu,
+			short: "Название/Timestamp",
 			urlColumn: ytColumn
 		});
 		columnConfigs.push({ name: aonColumn, skip: true });

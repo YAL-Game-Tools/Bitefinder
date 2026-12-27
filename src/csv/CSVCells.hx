@@ -1,4 +1,5 @@
 package csv;
+import haxe.extern.EitherType;
 using StringTools;
 
 @:forward(length)
@@ -11,6 +12,9 @@ abstract CSVCells(CSVCellsRaw) from CSVCellsRaw to CSVCellsRaw {
 	//
 	@:arrayAccess inline function getRow(y:Int) return this[y];
 	@:arrayAccess inline function setRow(y:Int, row:Array<String>) return this[y] = row;
+	//
+	public inline function getColumnIndex(name:String) return this[0].indexOf(name);
+	//
 	public function trimRight() {
 		for (_ in 0 ... columns) {
 			var x = columns - 1;
@@ -28,7 +32,7 @@ abstract CSVCells(CSVCellsRaw) from CSVCellsRaw to CSVCellsRaw {
 		}
 	}
 	public function removeColumn(name:String):Bool {
-		var x = this[0].indexOf(name);
+		var x = getColumnIndex(name);
 		if (x < 0) return false;
 		for (y in 0 ... this.length) {
 			this[y].splice(x, 1);
@@ -47,12 +51,35 @@ abstract CSVCells(CSVCellsRaw) from CSVCellsRaw to CSVCellsRaw {
 			this[y].push(getter(y) ?? "");
 		}
 	}
-	public function map(name:String, mapper:(row:Int, value:String)->String) {
-		var x = this[0].indexOf(name);
+	public function getAll(name:String) {
+		var x = getColumnIndex(name);
+		if (x < 0) return null;
+		return [for (y in 1 ... rows) this[y][x]];
+	}
+	public function modEach(name:String,
+		mapper:EitherType<(value:String)->String, (value:String, row:Int)->String>
+	) {
+		var x = getColumnIndex(name);
 		if (x < 0) return false;
 		for (y in 1 ... rows) {
 			var row = this[y];
-			row[x] = mapper(y, row[x]);
+			row[x] = (mapper:(value:String, row:Int)->String)(row[x], y);
+		}
+		return true;
+	}
+	public function modEachWith(name:String, helperName:String,
+		mapper:EitherType<
+			(value:String, helperValue:String)->String,
+			(value:String, helperValue:String, row:Int)->String
+		>
+	) {
+		var x = getColumnIndex(name);
+		if (x < 0) return false;
+		var x2 = getColumnIndex(helperName);
+		if (x2 < 0) return false;
+		for (y in 1 ... rows) {
+			var row = this[y];
+			row[x] = (mapper:(value:String, helperValue:String, row:Int)->String)(row[x], row[x2], y);
 		}
 		return true;
 	}

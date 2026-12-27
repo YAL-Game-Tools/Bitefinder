@@ -21,6 +21,25 @@
 		background-color: #5e2e81;
 	}
 }
+/* vertical lines? */
+#table {
+	border-spacing: 0;
+	td, th {
+		&:not(:first-child) {
+			border-left-style: groove;
+            border-left-width: 2px;
+            border-left-color: threedface;
+		}
+	}
+}
+body.night #table {
+	td, th {
+		&:not(:first-child) {
+			border-left-color: #1f2937;
+		}
+	}
+}
+/* action costs */
 #table .action-glyph {
 	text-decoration: none;
 }
