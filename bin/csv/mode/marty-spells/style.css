@@ -21,21 +21,13 @@
 		background-color: #5e2e81;
 	}
 }
-/* vertical lines? */
+/* show -- inside empty cells */
 #table {
-	border-spacing: 0;
+	/*border-spacing: 0;*/
 	td, th {
-		&:not(:first-child) {
-			border-left-style: groove;
-            border-left-width: 2px;
-            border-left-color: threedface;
-		}
-	}
-}
-body.night #table {
-	td, th {
-		&:not(:first-child) {
-			border-left-color: #1f2937;
+		&:empty:before {
+			content: "-\200A-"; /* hair space! */
+			opacity: 0.3;
 		}
 	}
 }
