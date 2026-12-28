@@ -1,10 +1,13 @@
 package tools;
+import js.html.TextDecoder;
+import js.html.TextEncoder;
 import js.html.Console;
 import js.Browser;
 import js.Browser.window;
 import js.html.InputElement;
 import js.lib.Uint8Array;
 import js.lib.Promise;
+import js.Syntax.code;
 using StringTools;
 
 class ShareButton {
@@ -14,7 +17,7 @@ class ShareButton {
 				then((cast window).decodeURIComponent(text));
 			};
 			case "b": {
-				then(fromBase64(text));
+				then(binStringToString(fromBase64(text)));
 			};
 			case "c": {
 				var raw = fromBase64(text);
@@ -23,9 +26,20 @@ class ShareButton {
 			};
 		}
 	}
-	// swap b64 symbols for ones that don't have to be URL-encoded:
-	static function toBase64(s:String) {
-		s = window.btoa(s);
+	// utf-8 woes
+	static function stringToBinString(text:String) {
+		var bytes = new TextEncoder().encode(text);
+		return bytesToBinString(bytes);
+	}
+	static function binStringToString(binStr:String) {
+		var bytes = Uint8Array.from(binStr, cast ((c:String) -> c.unsafeCodeAt(0)));
+		return new TextDecoder().decode(bytes);
+	}
+	/**
+		These two use off-spec base64 with symbols that don't have to be URL-encoded
+	**/
+	static function toBase64(binStr:String) {
+		var s = window.btoa(binStr);
 		s = s.replace("+", "-");
 		s = s.replace("/", "_");
 		s = s.replace("=", ".");
@@ -42,7 +56,8 @@ class ShareButton {
 		final chunkSize = 0x8000;
 		var i = 0;
 		while (i < bytes.length) {
-			var chunk:String = js.Syntax.code('String.fromCharCode.apply(null, {0})', bytes.subarray(i, i + chunkSize));
+			var slice = bytes.subarray(i, i + chunkSize);
+			var chunk:String = code('String.fromCharCode(...{0})', slice);
 			chunks.push(chunk);
 			i += chunkSize;
 		}
@@ -107,7 +122,7 @@ class ShareButton {
 		return createSimple("share URL", (then) -> {
 			var text = getText();
 			var simple:String = (cast window).encodeURIComponent(text);
-			var base64 = toBase64(text);
+			var base64 = toBase64(stringToBinString(text));
 			var bestType = "e", bestText = simple;
 			if (base64.length < bestText.length) {
 				bestType = "b";
