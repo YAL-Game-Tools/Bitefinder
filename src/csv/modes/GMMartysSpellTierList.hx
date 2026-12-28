@@ -279,11 +279,13 @@ class GMMartysSpellTierList {
 		columnConfigs.push({
 			name: coName,
 			short: "Name/Nethys",
+			kind: CKText,
 			urlColumn: aonColumn,
 		});
 		columnConfigs.push({
 			name: coNameRu,
 			short: "Название/Timestamp",
+			kind: CKText,
 			urlColumn: tcColumn
 		});
 		columnConfigs.push({ name: aonColumn, skip: true });

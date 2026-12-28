@@ -40,7 +40,20 @@ class CSVTable extends PersistentTable<CSVRow> {
 				};
 				//case CKFloat: new NumberColumn(short, rv(row -> row.getNumber(name)));
 				case CKRange: new NumberRangeColumn(short, rv(row -> row.getRange(name)));
-				case CKText: new SimpleColumn(short, rv(row -> row.getString(name)));
+				case CKText: {
+					var urlCol = cc.urlColumn;
+					if (urlCol != null) {
+						new StringLinkColumn(short,
+							rv(row -> row.getString(name)),
+							rv(row -> {
+								var text = row.getString(name);
+								var url = row.getString(urlCol);
+								if (url == "") url = "";
+								new WikiLink(text, url);
+							})
+						);
+					} else new StringColumn(short, rv(row -> row.getString(name)));
+				};
 				case CKFlags: {
 					var split = cc.split ?? ",";
 					linkCol = new MultiLinkColumn(short, rv((row) -> {

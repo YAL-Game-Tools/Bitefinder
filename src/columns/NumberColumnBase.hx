@@ -47,7 +47,7 @@ class NumberColumnBase<T:table.TableValue, N> extends Column<T> {
 		controls.classList.add("controls");
 		//
 		var opSelect = document.createSelectElement();
-		function addOp(label, op:NumberComparison) {
+		inline function addOp(label, op:NumberComparison) {
 			opSelect.appendOption(label, op);
 		}
 		addOp("Is in range", IN);
