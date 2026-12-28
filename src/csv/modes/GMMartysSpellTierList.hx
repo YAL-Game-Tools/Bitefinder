@@ -401,7 +401,8 @@ class GMMartysSpellTierList {
 		(cast statusDiv.after:js.lib.Function).apply(statusDiv, blocks);
 	}
 	public static function init() {
-		ru = !CSVViewer.searchParams.has("en");
+		var params = CSVViewer.searchParams;
+		ru = !params.has("en");
 		//
 		printInfo();
 		//
@@ -426,7 +427,7 @@ class GMMartysSpellTierList {
 			});
 		}
 		//
-		if (isLocalHost) {
+		if (isLocalHost || params.has("ng")) {
 			CSVViewer.status = "Fetching the local CSV...";
 			fetchLocal();
 		} else {
