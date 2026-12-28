@@ -66,12 +66,19 @@ class CSVTable extends PersistentTable<CSVRow> {
 				};
 				default: {
 					var urlCol = cc.urlColumn;
+					var singleLinkColumn;
 					if (urlCol != null) {
-						linkCol = new LinkColumn(short, rv((row) -> {
+						singleLinkColumn = new LinkColumn(short, rv((row) -> {
 							var url = row.getString(urlCol);
 							new WikiLink(row.getString(name), url != "" ? url : null);
 						}));
-					} else linkCol = new LinkColumn(short, rl((row) -> row.getString(name)));
+					} else singleLinkColumn = new LinkColumn(short, rl((row) -> row.getString(name)));
+					if (cc.sortOrder != null) {
+						for (i => s in cc.sortOrder) {
+							singleLinkColumn.sortOrder[s] = i;
+						}
+					}
+					(linkCol = singleLinkColumn);
 				};
 			}
 			if (linkCol != null) {

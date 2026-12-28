@@ -22,9 +22,11 @@ typedef CSVColumnConfig = {
 	?kind:CSVConfigColumnKind,
 	// LinkColumnBase
 	?abbreviations:Array<{ long:String, short:String, ?classNames:Array<String>, ?title:String }>,
+	// Set/Text
+	?urlColumn:String,
 	// Set (LinkColumn)
 	?synonyms:DynamicAccess<String>,
-	?urlColumn:String,
+	?sortOrder:Array<String>,
 	// Flags (MultiLinkColumn)
 	?split:String,
 	?sep:String,

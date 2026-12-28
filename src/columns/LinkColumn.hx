@@ -2,6 +2,7 @@ package columns;
 
 class LinkColumn<T:table.TableValue> extends LinkColumnBase<T> {
 	public var getter:T->WikiLink;
+	public var sortOrder:Map<String, Int> = new Map();
 	public function new(name, getter) {
 		super(name);
 		this.getter = getter;
@@ -10,7 +11,11 @@ class LinkColumn<T:table.TableValue> extends LinkColumnBase<T> {
 	override function compare(a:T, b:T, asc):Int {
 		var av = getter(a)?.name ?? "";
 		var bv = getter(b)?.name ?? "";
-		return (av == bv) ? 0 : (av < bv ? -1 : 1);
+		if (av == bv) return 0;
+		var ai = sortOrder[av] ?? -1;
+		var bi = sortOrder[bv] ?? -1;
+		if (ai != bi) return ai - bi;
+		return (av < bv ? -1 : 1);
 	}
 	override function ready(items:Array<T>) {
 		for (item in items) {

@@ -293,6 +293,7 @@ class GMMartysSpellTierList {
 		columnConfigs.push({
 			name: coRating,
 			short: "📝",
+			sortOrder: ratings,
 			abbreviations: [
 				abbr(ratings[0], "🔴", ["no-underline"]),
 				abbr(ratings[1], "🟡", ["no-underline"]),
