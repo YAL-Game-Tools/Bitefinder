@@ -10,6 +10,7 @@ typedef CSVConfig = {
 	?startCell:String,
 	?endRow:Int,
 	?defaultFilters:Array<DynamicAccess<Any>>,
+	?shareParams:Array<String>,
 	columns:Array<CSVColumnConfig>
 };
 typedef CSVColumnConfig = {

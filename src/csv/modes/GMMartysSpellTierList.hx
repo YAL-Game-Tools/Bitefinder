@@ -1,5 +1,6 @@
 package csv.modes;
 
+import js.html.Element;
 import js.lib.Set;
 import js.lib.RegExp;
 import csv.CSVConfig;
@@ -26,12 +27,13 @@ class GMMartysSpellTierList {
 				return enName;
 			} else return ruName;
 		}
-		var coName = "Название (en)";
-		var coNameRu = "Название (ru)";
+		var coName = csvColumn("Название (en)", "Name");
+		var coNameRu = csvColumn("Название (ru)", "Name (ru)");
 		var aonColumn = "Ссылка на описание";
 		var tcColumn = "Ссылка с таймкодом";
 		var coRank = csvColumn("Ранг", "Rank");
 		var coTraditions = csvColumn("Традиции", "Traditions");
+		var coRating = csvColumn("Оценка", "Rating");
 		var coSilverBullet = csvColumn("Серебряная пуля?", "Silver Bullet?");
 		
 		// store names for the Foundry macro:
@@ -264,15 +266,39 @@ class GMMartysSpellTierList {
 			short: "🌠"
 		});
 		//
+		var ratings = [
+			"🖕",
+			"Норм/Ситуативно",
+			"👍",
+			"ВАУ!",
+			"Темная лошадка",
+		];
+		if (!ru) {
+			var enRatings = [
+				ratings[0],
+				"OK/Situational",
+				ratings[2],
+				"WOW!",
+				"Dark horse",
+			];
+			var mappings = new Map();
+			for (i => ruRating in ratings) {
+				mappings[ruRating] = enRatings[i];
+			}
+			raw.modEach(coRating, val -> {
+				return mappings[val] ?? val;
+			});
+			ratings = enRatings;
+		}
 		columnConfigs.push({
-			name: "Оценка",
+			name: coRating,
 			short: "📝",
 			abbreviations: [
-				abbr("Норм/Ситуативно", "🟡", ["no-underline"]),
-				abbr("🖕", "🔴", ["no-underline"]),
-				abbr("👍", "🟢", ["no-underline"]),
-				abbr("ВАУ!", "⭐", ["no-underline"]),
-				abbr("Темная лошадка", "🐎", ["no-underline"]),
+				abbr(ratings[0], "🔴", ["no-underline"]),
+				abbr(ratings[1], "🟡", ["no-underline"]),
+				abbr(ratings[2], "🟢", ["no-underline"]),
+				abbr(ratings[3], "⭐", ["no-underline"]),
+				abbr(ratings[4], "🐎", ["no-underline"]),
 			]
 		});
 		//
@@ -292,6 +318,7 @@ class GMMartysSpellTierList {
 		columnConfigs.push({ name: tcColumn, skip: true });
 		var config:CSVConfig = {
 			storageKey: "gmmarty-spell-tierlist-" + (ru ? "ru" : "en"),
+			shareParams: ru ? [] : ["en"],
 			defaultFilters: [
 				{
 					"$type": ru ? "Ранг" : "Rank",
@@ -327,7 +354,55 @@ class GMMartysSpellTierList {
 		});
 	}
 	static var isFallback = false;
+	static function printInfo() {
+		var baseURL = document.location.origin + document.location.pathname + "?m=" + CSVViewer.mode;
+		function e(tagName, html) {
+			var r = document.createElement(tagName);
+			r.innerHTML = html;
+			return r;
+		}
+		inline function p(html) return e("p", html);
+		function details(summary) {
+			var r = document.createDetailsElement();
+			r.append(e("summary", summary));
+			return r;
+		}
+		function addLI(ul:Element, html) ul.append(e("li", html));
+		var orig = "https://docs.google.com/spreadsheets/d/1G8S1yZkrriC9HfoMY--Th8w4noXEAgMBQn2JSsWsFnQ/edit?usp=sharing";
+		var blocks = [
+			p('<b>Language</b>: <a href="$baseURL&en">English</a> · <a href="$baseURL">Russian</a>'),
+			p(ru
+				? 'Это расширенная версия <a href="$orig">таблички Cratone</a>!'
+				: 'This is an expanded version of <a href="$orig">Cratone\'s sheet</a>!'
+			),
+		];
+		//
+		var notes = details(ru ? "Примечания" : "Notes");
+		var ul = document.createUListElement();
+		addLI(ul, '<a href="https://www.youtube.com/watch?v=LmFa0EV8V9Q&t=443s">'
+			+ (ru
+				? 'Боевые Формы и то, почему они в Темных Лошадках'
+				: 'Battle Forms and why they\'re Dark Horses'
+			)
+		+ '</a>');
+		addLI(ul, ru
+			? 'Заклинания с дальностью "касание" имеют дальность "1", чтобы их было легче фильтровать.'
+			: 'Touch-range spells have range "1" so that they\'re easier to filter.'
+		);
+		addLI(ul, ru
+			? 'Cantrip-ы помечены как ранг 0, чтобы их было легче отделять от заклинаний'
+			: 'Cantrips are marked as rank 0 so that they\'re easier to filter.'
+		);
+		notes.append(ul);
+		blocks.push(notes);
+		//
+		var statusDiv = document.getElementById("status");
+		(cast statusDiv.after:js.lib.Function).apply(statusDiv, blocks);
+	}
 	public static function init() {
+		ru = !CSVViewer.searchParams.has("en");
+		//
+		printInfo();
 		//
 		var style = document.createLinkElement();
 		style.rel = "stylesheet";

@@ -7,7 +7,10 @@ import table.*;
 class CSVTable extends PersistentTable<CSVRow> {
 	var config:CSVConfig;
 	override function getShareURL(base:String, params:String):String {
-		return '$base?m=${CSVViewer.mode}&$params';
+		var p = ["m=" + CSVViewer.mode];
+		p = p.concat(config.shareParams ?? []);
+		p.push(params);
+		return '$base?' + p.join("&");
 	}
 	override function getDefaultFilters():Array<DynamicAccess<Any>> {
 		return config.defaultFilters ?? [];
@@ -48,8 +51,7 @@ class CSVTable extends PersistentTable<CSVRow> {
 							rv(row -> {
 								var text = row.getString(name);
 								var url = row.getString(urlCol);
-								if (url == "") url = "";
-								new WikiLink(text, url);
+								new WikiLink(text, url != "" ? url : null);
 							})
 						);
 					} else new StringColumn(short, rv(row -> row.getString(name)));
